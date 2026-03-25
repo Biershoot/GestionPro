@@ -1,0 +1,75 @@
+.dashboard { max-width: 1200px; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.kpi-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: var(--shadow);
+}
+.kpi-card.alert-card { border-color: #fecaca; background: #fff7f7; }
+.kpi-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0;
+}
+.kpi-icon.blue { background: #eff6ff; }
+.kpi-icon.red { background: #fef2f2; }
+.kpi-icon.green { background: #f0fdf4; }
+.kpi-icon.orange { background: #fff7ed; }
+.kpi-icon.purple { background: #faf5ff; }
+.kpi-value { font-size: 1.5rem; font-weight: 700; color: var(--text); line-height: 1; }
+.kpi-label { font-size: .75rem; color: var(--text-muted); margin-top: .2rem; }
+
+.quick-actions {
+  display: flex;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+.action-btn {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .6rem 1.25rem; border-radius: 8px; font-size: .875rem; font-weight: 600;
+  text-decoration: none; transition: all .15s;
+}
+.action-btn.green { background: #dcfce7; color: #166534; }
+.action-btn.green:hover { background: #bbf7d0; }
+.action-btn.red { background: #fee2e2; color: #991b1b; }
+.action-btn.red:hover { background: #fecaca; }
+.action-btn.blue { background: #eff6ff; color: #1d4ed8; }
+.action-btn.blue:hover { background: #dbeafe; }
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+.chart-card { grid-column: 1 / -1; }
+.chart-card h3, .alert-stock-card h3, .card h3 {
+  font-size: 1rem; font-weight: 600; margin-bottom: 1rem; color: var(--text);
+}
+
+.alert-list { display: flex; flex-direction: column; gap: .5rem; }
+.alert-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: .65rem .75rem; border-radius: 8px; background: #fef9c3;
+  border: 1px solid #fde047;
+}
+.alert-item.sin-stock { background: #fee2e2; border-color: #fca5a5; }
+.alert-product-name { font-weight: 600; font-size: .875rem; }
+.alert-product-code { font-size: .75rem; color: var(--text-muted); }
+.alert-stock-badge { font-size: .8rem; font-weight: 600; }
+
+@media (max-width: 768px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .chart-card { grid-column: 1; }
+}
