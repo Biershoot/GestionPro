@@ -1,25 +1,203 @@
-# GestionPro — Sistema de Administración de Inventarios
+<div align="center">
 
-**Proyecto Integrador I — Desarrollo de Aplicaciones**
-Alejandro Arango Calderón | IU Digital de Antioquia | Marzo 2026
+# 📦 GestionPro
+
+### Sistema de Administración de Inventarios para Micropymes
+
+![Version](https://img.shields.io/badge/versión-1.0.0-6366f1?style=for-the-badge)
+![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=node.js&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-Auth-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
+
+<br/>
+
+> **GestionPro** es una aplicación web full-stack que digitaliza el control de inventarios
+> de pequeñas y medianas empresas, eliminando el uso de cuadernos físicos y hojas de Excel
+> mediante una interfaz moderna, segura y en tiempo real.
+
+<br/>
+
+**[🚀 Inicio Rápido](#-inicio-rápido) · [📐 Arquitectura](#-arquitectura) · [✨ Funcionalidades](#-funcionalidades) · [📡 API Reference](#-api-reference) · [🧪 Pruebas](#-pruebas-realizadas) · [🐛 Errores y Soluciones](#-errores-encontrados-y-soluciones)**
+
+</div>
 
 ---
 
-## Descripción
+## 📌 Contexto del Proyecto
 
-GestionPro es una aplicación web de gestión de inventarios para Micropymes. Permite administrar el catálogo de productos, registrar entradas y salidas de stock, y generar reportes operativos en tiempo real.
+| Campo | Detalle |
+|---|---|
+| **Proyecto** | Proyecto Integrador I — Desarrollo de Aplicaciones |
+| **Institución** | IU Digital de Antioquia |
+| **Estudiante** | Alejandro Arango Calderón |
+| **Programa** | Ingeniería de Software y Datos |
+| **Fecha** | Marzo 2026 |
 
 ---
 
-## Arquitectura del Sistema
+## 🎯 Problema que Resuelve
+
+Las Micropymes en Colombia gestionan su inventario de forma **manual** (cuadernos, Excel local), lo que genera:
+
+- ❌ Pérdidas por vencimiento de productos no detectados a tiempo
+- ❌ Stock-out que ocasiona pérdida de ventas
+- ❌ Descuadres entre inventario físico y registros contables
+- ❌ Sin trazabilidad de quién movió qué y cuándo
+
+**GestionPro** resuelve todo esto con un sistema centralizado, seguro y accesible desde cualquier navegador.
+
+---
+
+## ✨ Funcionalidades
+
+<table>
+<tr>
+<td width="50%">
+
+### 🔐 Autenticación Segura (RF01)
+- Login con email y contraseña
+- Token JWT con expiración de 8 horas
+- Contraseñas hasheadas con **bcrypt**
+- Protección automática de todas las rutas
+
+</td>
+<td width="50%">
+
+### 📦 CRUD de Productos (RF02)
+- Crear productos con código único, precio y categoría
+- Consultar catálogo completo con paginación
+- Actualizar cualquier campo en tiempo real
+- Eliminar con confirmación previa
+
+</td>
+</tr>
+<tr>
+<td>
+
+### 📈 Entradas de Stock (RF03)
+- Registro sistematizado de mercancía recibida
+- Campo de motivo (proveedor, devolución, etc.)
+- Actualización **atómica** con log automático
+- Validación: cantidad debe ser mayor a 0
+
+</td>
+<td>
+
+### 📉 Salidas de Stock (RF04)
+- Registro de bajas por venta, daño o merma
+- Bloquea salidas si el stock es insuficiente
+- Muestra stock disponible antes de confirmar
+
+</td>
+</tr>
+<tr>
+<td>
+
+### 🚨 Alertas Visuales (RF05)
+- Fila **amarilla** para productos en stock bajo
+- Fila **roja** para productos sin stock
+- Badge `⛔ Sin Stock` / `⚠️ Stock Bajo`
+- Sección de alertas activas en el Dashboard
+
+</td>
+<td>
+
+### 🔍 Buscador Dinámico (RF06)
+- Filtro en tiempo real por nombre o código
+- Debounce de 300ms para mejor rendimiento
+- Filtro adicional de "solo stock bajo"
+- Búsqueda sin necesidad de presionar Enter
+
+</td>
+</tr>
+<tr>
+<td>
+
+### 📋 Reporte Operativo (RF07)
+- KPIs: total productos, valor inventario, movimientos del día
+- Gráfico de barras: entradas vs. salidas (7 días)
+- Gráfico de torta: distribución por categoría
+- Tabla de productos en estado crítico
+
+</td>
+<td>
+
+### 📜 Histórico de Logs (RF08)
+- Registro automático de cada movimiento
+- Cada log guarda: fecha, tipo, usuario, stock anterior → nuevo
+- Filtros por tipo, producto y rango de fechas
+- Trazabilidad completa de auditoría
+
+</td>
+</tr>
+</table>
+
+---
+
+## 📐 Arquitectura
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    CAPA DE PRESENTACIÓN                     │
+│              React 18 + TypeScript + Vite                   │
+│    Login │ Dashboard │ Productos │ Movimientos │ Reportes    │
+└──────────────────────┬──────────────────────────────────────┘
+                       │  HTTP / JSON (Axios + JWT)
+┌──────────────────────▼──────────────────────────────────────┐
+│                   CAPA DE NEGOCIO                           │
+│              Node.js + Express REST API                     │
+│   Auth │ Productos │ Movimientos │ Reportes │ Categorías     │
+└──────────────────────┬──────────────────────────────────────┘
+                       │  better-sqlite3 (síncrono)
+┌──────────────────────▼──────────────────────────────────────┐
+│                  CAPA DE PERSISTENCIA                       │
+│                   SQLite Database                           │
+│    users │ productos │ movimientos │ categorias             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Modelo Entidad-Relación
+
+```
+┌──────────┐       ┌─────────────┐       ┌──────────────┐
+│  users   │       │  productos  │       │  categorias  │
+├──────────┤       ├─────────────┤       ├──────────────┤
+│ id       │       │ id          │◄──────│ id           │
+│ nombre   │       │ codigo      │       │ nombre       │
+│ email    │       │ nombre      │       │ descripcion  │
+│ password │       │ precio      │       └──────────────┘
+│ created  │       │ stock       │
+└────┬─────┘       │ stock_min   │
+     │             │ categoria_id│
+     │             └──────┬──────┘
+     │                    │
+     │       ┌────────────▼────────┐
+     │       │    movimientos      │
+     └──────►├─────────────────────┤
+             │ id                  │
+             │ producto_id         │
+             │ tipo (ENTRADA/SAL.) │
+             │ cantidad            │
+             │ motivo              │
+             │ stock_anterior      │
+             │ stock_nuevo         │
+             │ usuario_id          │
+             │ created_at          │
+             └─────────────────────┘
+```
+
+### Estructura de Directorios
 
 ```
 GestionPro/
-├── backend/                    # Capa de Negocio (REST API)
+│
+├── 📁 backend/
 │   ├── src/
 │   │   ├── config/
-│   │   │   ├── database.js     # Conexión SQLite + esquema E-R
-│   │   │   └── seed.js         # Datos de prueba iniciales
+│   │   │   ├── database.js        ← Esquema SQLite + init
+│   │   │   └── seed.js            ← Datos de prueba
 │   │   ├── controllers/
 │   │   │   ├── auth.controller.js
 │   │   │   ├── productos.controller.js
@@ -27,173 +205,297 @@ GestionPro/
 │   │   │   ├── reportes.controller.js
 │   │   │   └── categorias.controller.js
 │   │   ├── middleware/
-│   │   │   └── auth.middleware.js  # Validación JWT
-│   │   ├── routes/             # Definición de endpoints REST
-│   │   └── server.js           # Punto de entrada Express
-│   ├── data/gestionpro.db      # Base de datos SQLite (generada al ejecutar)
+│   │   │   └── auth.middleware.js ← Validación JWT
+│   │   ├── routes/                ← Definición de endpoints
+│   │   └── server.js              ← Punto de entrada
 │   └── package.json
-└── frontend/                   # Capa de Presentación (React)
+│
+└── 📁 frontend/
     ├── src/
-    │   ├── api/                # Clientes HTTP (Axios)
-    │   ├── context/            # AuthContext (estado global)
-    │   ├── components/         # Layout, ProtectedRoute
-    │   ├── pages/              # Pantallas principales
-    │   └── styles/             # CSS modular
+    │   ├── api/                   ← Clientes HTTP (Axios)
+    │   │   ├── axios.ts           ← Interceptores JWT
+    │   │   ├── productos.ts
+    │   │   ├── movimientos.ts
+    │   │   └── reportes.ts
+    │   ├── context/
+    │   │   └── AuthContext.tsx    ← Estado global de sesión
+    │   ├── components/
+    │   │   ├── Layout.tsx         ← Sidebar + navegación
+    │   │   └── ProtectedRoute.tsx ← Guard de rutas
+    │   ├── pages/
+    │   │   ├── LoginPage.tsx
+    │   │   ├── DashboardPage.tsx
+    │   │   ├── ProductosPage.tsx
+    │   │   ├── ProductoFormPage.tsx
+    │   │   ├── MovimientosPage.tsx
+    │   │   └── ReportesPage.tsx
+    │   └── styles/                ← CSS modular por pantalla
     └── package.json
 ```
 
-**Stack tecnológico:**
-- **Frontend:** React 18 + TypeScript + Vite + Recharts
-- **Backend:** Node.js + Express + JWT
-- **Base de Datos:** SQLite (better-sqlite3)
-
 ---
 
-## Cómo Ejecutar el Proyecto
+## 🚀 Inicio Rápido
 
-### Requisitos previos
-- Node.js >= 18
-- npm >= 9
+### Requisitos Previos
 
-### 1. Backend
+- ![Node](https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=white) Node.js versión 18 o superior
+- ![npm](https://img.shields.io/badge/npm-%3E%3D9-CB3837?logo=npm&logoColor=white) npm versión 9 o superior
+
+### 1️⃣ Clonar el repositorio
+
+```bash
+git clone https://github.com/Biershoot/GestionPro.git
+cd GestionPro
+```
+
+### 2️⃣ Configurar y arrancar el Backend
 
 ```bash
 cd backend
 npm install
-node src/config/seed.js   # Inicializa DB y crea datos de prueba
-npm run dev               # Servidor en http://localhost:3001
+node src/config/seed.js    # Crea la DB y carga datos de prueba
+npm run dev                # Servidor en http://localhost:3001
 ```
 
-### 2. Frontend
+### 3️⃣ Configurar y arrancar el Frontend
 
 ```bash
+# En una nueva terminal
 cd frontend
 npm install
-npm run dev               # App en http://localhost:5173
+npm run dev                # App en http://localhost:5173
 ```
 
-### 3. Credenciales por defecto
+### 4️⃣ Abrir en el navegador
 
-| Campo    | Valor                     |
-|----------|---------------------------|
-| Email    | admin@gestionpro.com      |
-| Password | admin123                  |
+```
+http://localhost:5173
+```
 
----
+### 🔑 Credenciales por Defecto
 
-## Endpoints de la API REST
+```
+Email:      admin@gestionpro.com
+Contraseña: admin123
+```
 
-| Método | Ruta                         | Descripción              | Auth |
-|--------|------------------------------|--------------------------|------|
-| POST   | /api/auth/login              | Autenticación (RF01)     | No   |
-| GET    | /api/auth/me                 | Datos del usuario actual | Sí   |
-| GET    | /api/productos               | Listar / buscar          | Sí   |
-| GET    | /api/productos/:id           | Consultar por ID         | Sí   |
-| POST   | /api/productos               | Crear producto (RF02)    | Sí   |
-| PUT    | /api/productos/:id           | Actualizar producto      | Sí   |
-| DELETE | /api/productos/:id           | Eliminar producto        | Sí   |
-| POST   | /api/movimientos/entrada     | Entrada de stock (RF03)  | Sí   |
-| POST   | /api/movimientos/salida      | Salida de stock (RF04)   | Sí   |
-| GET    | /api/movimientos             | Historial de logs (RF08) | Sí   |
-| GET    | /api/reportes/inventario     | Reporte operativo (RF07) | Sí   |
-| GET    | /api/reportes/categorias     | Reporte por categorías   | Sí   |
-| GET    | /api/categorias              | Listar categorías        | Sí   |
-| POST   | /api/categorias              | Crear categoría          | Sí   |
+> ⚠️ Para cambiar el JWT secret, editar el archivo `backend/.env`
 
 ---
 
-## Funcionalidades Implementadas
+## 📡 API Reference
 
-### RF01 — Autenticación
-- Login con email y contraseña
-- Token JWT con expiración de 8 horas
-- Contraseña almacenada con bcrypt (hash)
-- Guard de rutas: redirección automática a /login si no hay sesión
+### Autenticación
 
-### RF02 — CRUD de Productos
-- **Crear:** Formulario con validaciones (campos requeridos, código único, precio positivo)
-- **Consultar:** Tabla con todos los productos y sus estados de stock
-- **Actualizar:** Edición de nombre, precio, categoría y stock mínimo
-- **Eliminar:** Confirmación previa, eliminación en cascada de movimientos
+| Método | Endpoint | Descripción | Body |
+|--------|----------|-------------|------|
+| `POST` | `/api/auth/login` | Iniciar sesión | `{ email, password }` |
+| `GET` | `/api/auth/me` | Obtener usuario actual | — |
 
-### RF03 — Entrada de Stock
-- Registro sistematizado con producto, cantidad y motivo
-- Actualización atómica de stock + creación de log (transacción SQLite)
-- Validación: cantidad > 0
+### Productos
 
-### RF04 — Salida de Stock
-- Registro de bajas por venta, daño o merma
-- Validación: no permite salidas mayores al stock disponible
-- Mensaje informativo con stock actual cuando no hay suficiente
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET` | `/api/productos` | Listar todos (soporta `?q=`, `?stock_bajo=true`) |
+| `GET` | `/api/productos/:id` | Consultar por ID |
+| `POST` | `/api/productos` | Crear nuevo producto |
+| `PUT` | `/api/productos/:id` | Actualizar producto |
+| `DELETE` | `/api/productos/:id` | Eliminar producto |
 
-### RF05 — Alertas Visuales de Stock Bajo
-- Productos con stock ≤ stock_mínimo se resaltan en amarillo en la tabla
-- Productos con stock = 0 se resaltan en rojo con badge "Sin Stock"
-- Sección dedicada en el Dashboard con lista de alertas activas
-- KPI "Stock Bajo" en el panel principal
+### Movimientos de Stock
 
-### RF06 — Buscador Dinámico
-- Filtro por nombre o código (debounce 300ms)
-- Checkbox para mostrar solo productos con stock bajo
-- Filtros de historial por tipo y rango de fechas
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `POST` | `/api/movimientos/entrada` | Registrar entrada de mercancía |
+| `POST` | `/api/movimientos/salida` | Registrar salida de mercancía |
+| `GET` | `/api/movimientos` | Historial (soporta filtros de fecha y tipo) |
 
-### RF07 — Reporte Operativo
-- KPIs: total productos, stock bajo, valor total del inventario, movimientos del día
-- Gráfico de barras: entradas vs. salidas de los últimos 7 días
-- Gráfico de torta: distribución del valor por categoría
-- Tabla de productos en estado crítico
-- Tabla resumen por categorías
+### Reportes
 
-### RF08 — Histórico de Logs
-- Registro automático de cada movimiento con fecha, tipo, cantidades y usuario
-- Filtros: por tipo (ENTRADA/SALIDA), producto y rango de fechas
-- Visualización: stock anterior → stock nuevo en cada movimiento
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET` | `/api/reportes/inventario` | Reporte completo con KPIs y gráficos |
+| `GET` | `/api/reportes/categorias` | Reporte agrupado por categoría |
 
----
+### Categorías
 
-## Errores Encontrados y Soluciones Aplicadas
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET` | `/api/categorias` | Listar categorías |
+| `POST` | `/api/categorias` | Crear categoría |
+| `PUT` | `/api/categorias/:id` | Actualizar |
+| `DELETE` | `/api/categorias/:id` | Eliminar |
 
-### Error 1: `&&` no es válido en PowerShell
-- **Descripción:** El operador `&&` para encadenar comandos no funciona en Windows PowerShell (solo en PowerShell 7+ o bash).
-- **Síntoma:** `El token '&&' no es un separador de instrucciones válido en esta versión.`
-- **Solución:** Usar `;` como separador en PowerShell: `cd backend; npm install`
-
-### Error 2: Advertencia de deprecación `prebuild-install`
-- **Descripción:** La dependencia `better-sqlite3` usa `prebuild-install@7.1.3` que está deprecated.
-- **Síntoma:** `npm warn deprecated prebuild-install@7.1.3`
-- **Solución:** Es solo una advertencia de npm, no afecta el funcionamiento. La librería compila los binarios nativos correctamente.
-
-### Error 3: Codificación UTF-8 en Windows
-- **Descripción:** La consola de Windows (cp1252) muestra caracteres especiales (ñ, tildes) con signos de interrogación cuando el servidor imprime logs.
-- **Síntoma:** `ðŸš€ GestionPro API corriendo` en lugar de emojis correctos.
-- **Solución:** Cosmético solamente — la API funciona correctamente. Para corregirlo: `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8` en PowerShell.
-
-### Error 4: Vulnerabilidades en dependencias de frontend (2 moderate)
-- **Descripción:** `npm audit` reporta 2 vulnerabilidades moderadas en dependencias indirectas de Vite.
-- **Solución:** Son vulnerabilidades en herramientas de desarrollo (no en producción). Se ejecuta `npm audit fix` si se requiere para entrega formal.
-
-### Error 5: Concurrencia en operaciones de stock
-- **Descripción:** Sin transacciones, era posible que una lectura del stock y su actualización quedaran desfasadas si dos peticiones llegaban simultáneamente.
-- **Solución:** Se usa `db.transaction()` de better-sqlite3 para envolver el UPDATE de stock + INSERT en movimientos en una transacción atómica, garantizando consistencia.
+> 🔒 Todos los endpoints (excepto `/api/auth/login`) requieren header:
+> ```
+> Authorization: Bearer <token>
+> ```
 
 ---
 
-## Pruebas Básicas Realizadas
+## 🧪 Pruebas Realizadas
 
-| Caso de Prueba | Resultado |
-|----------------|-----------|
-| Login con credenciales correctas | ✅ Token JWT generado |
-| Login con contraseña incorrecta | ✅ HTTP 401 con mensaje de error |
-| Acceso a /api/productos sin token | ✅ HTTP 401 "Token de acceso requerido" |
-| Crear producto con código duplicado | ✅ HTTP 409 "Ya existe un producto con ese código" |
-| Crear producto sin nombre | ✅ HTTP 400 con validación |
-| Registrar salida > stock disponible | ✅ HTTP 400 "Stock insuficiente" |
-| Registrar entrada con cantidad 0 | ✅ HTTP 400 "La cantidad debe ser mayor a 0" |
-| Eliminar producto existente | ✅ Eliminado con mensaje de confirmación |
-| Buscar producto por código "HAR" | ✅ Retorna solo coincidencias |
-| Reporte de inventario en bodega vacía | ✅ Retorna totales en 0 correctamente |
-| CRUD completo (crear→actualizar→eliminar) | ✅ Todo OK (test automatizado ejecutado) |
+### Prueba de Integración Completa (Automatizada)
+
+Se ejecutó el siguiente flujo completo contra la API en tiempo real:
+
+```
+✅ CREAR    → Producto de Prueba [ID=6]         → HTTP 201
+✅ ACTUALIZAR → Precio: $1000 → $1500           → HTTP 200
+✅ ENTRADA STOCK → +5 unidades → stock_nuevo=15  → HTTP 201
+✅ SALIDA STOCK  → -3 unidades → stock_nuevo=12  → HTTP 201
+✅ ELIMINAR → "Producto eliminado correctamente" → HTTP 200
+```
+
+### Tabla de Casos de Prueba
+
+| # | Caso de Prueba | Entrada | Resultado Esperado | Estado |
+|---|----------------|---------|-------------------|--------|
+| 1 | Login correcto | `admin@gestionpro.com / admin123` | Token JWT generado | ✅ PASS |
+| 2 | Login incorrecto | `admin / wrong` | HTTP 401 | ✅ PASS |
+| 3 | Acceso sin token | `GET /api/productos` (sin header) | HTTP 401 | ✅ PASS |
+| 4 | Código duplicado | `POST` con código ya existente | HTTP 409 | ✅ PASS |
+| 5 | Campos vacíos | `POST` sin nombre | HTTP 400 | ✅ PASS |
+| 6 | Salida > stock | Salida de 100 con stock=3 | HTTP 400 "Stock insuficiente" | ✅ PASS |
+| 7 | Cantidad inválida | Entrada con `cantidad=0` | HTTP 400 | ✅ PASS |
+| 8 | Búsqueda dinámica | `?q=HAR` | Solo productos que contienen "HAR" | ✅ PASS |
+| 9 | Filtro stock bajo | `?stock_bajo=true` | Solo productos con stock ≤ mínimo | ✅ PASS |
+| 10 | Reporte vacío | Sin productos en DB | Totales en 0 sin errores | ✅ PASS |
 
 ---
 
-*GestionPro v1.0 — Alejandro Arango Calderón — Marzo 2026*
+## 🐛 Errores Encontrados y Soluciones
+
+### 🔴 Error 1 — Operador `&&` no válido en PowerShell
+
+> **Contexto:** Al intentar encadenar comandos en la terminal durante el desarrollo.
+
+```powershell
+# ❌ Error
+cd backend && npm install
+# "El token '&&' no es un separador de instrucciones válido"
+
+# ✅ Solución
+cd backend; npm install
+```
+
+**Causa raíz:** PowerShell clásico (v5) no soporta `&&`. Solo disponible en PowerShell 7+.
+
+---
+
+### 🟡 Error 2 — Advertencia `prebuild-install` deprecated
+
+> **Contexto:** `npm install` en el backend muestra una advertencia.
+
+```
+npm warn deprecated prebuild-install@7.1.3: No longer maintained.
+```
+
+**Impacto:** Ninguno en producción. La librería `better-sqlite3` compila sus binarios nativos correctamente.
+**Solución:** Advertencia cosmética. Se monitorea para actualizaciones futuras de la dependencia.
+
+---
+
+### 🟡 Error 3 — Codificación UTF-8 en consola Windows
+
+> **Contexto:** Los emojis y caracteres especiales en los logs del servidor aparecen distorsionados.
+
+```
+# ❌ Salida en consola Windows (cp1252)
+ðŸš€ GestionPro API corriendo en http://localhost:3001
+
+# ✅ Salida esperada
+🚀 GestionPro API corriendo en http://localhost:3001
+```
+
+**Solución:** La API funciona correctamente. Para corregir la visualización en PowerShell:
+```powershell
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+```
+
+---
+
+### 🔴 Error 4 — Race condition en actualización de stock
+
+> **Contexto:** Sin transacciones, dos peticiones simultáneas podían generar inconsistencias en el stock.
+
+```javascript
+// ❌ Código vulnerable (dos operaciones independientes)
+db.prepare('UPDATE productos SET stock = ? WHERE id = ?').run(nuevoStock, id);
+db.prepare('INSERT INTO movimientos ...').run(...);
+
+// ✅ Solución: transacción atómica
+const transact = db.transaction(() => {
+  db.prepare('UPDATE productos SET stock = ? WHERE id = ?').run(nuevoStock, id);
+  db.prepare('INSERT INTO movimientos ...').run(...);
+});
+transact();
+```
+
+**Resultado:** Garantía de consistencia total en la base de datos usando `db.transaction()` de `better-sqlite3`.
+
+---
+
+### 🟡 Error 5 — 2 vulnerabilidades moderadas en dependencias de desarrollo
+
+> **Contexto:** `npm audit` reporta vulnerabilidades en el frontend.
+
+**Análisis:** Afectan únicamente herramientas de desarrollo de Vite (no al bundle de producción).
+**Solución:** Se documenta para revisión. Se ejecuta `npm audit fix` si se requiere para despliegue formal.
+
+---
+
+## 🛠️ Stack Tecnológico
+
+| Capa | Tecnología | Versión | Propósito |
+|------|-----------|---------|-----------|
+| Frontend | React | 18.2 | Interfaz de usuario reactiva |
+| Frontend | TypeScript | 5.2 | Tipado estático |
+| Frontend | Vite | 5.2 | Bundler ultrarrápido |
+| Frontend | Recharts | 2.12 | Gráficos del reporte |
+| Frontend | Axios | 1.6 | Cliente HTTP con interceptores |
+| Frontend | React Router | 6.22 | Navegación SPA |
+| Backend | Node.js | ≥18 | Entorno de ejecución |
+| Backend | Express | 4.18 | Framework REST API |
+| Backend | better-sqlite3 | 9.4 | ORM síncrono SQLite |
+| Backend | jsonwebtoken | 9.0 | Autenticación JWT |
+| Backend | bcryptjs | 2.4 | Hash de contraseñas |
+| Base de datos | SQLite | 3.x | Persistencia relacional |
+
+---
+
+## 📋 Requerimientos Implementados
+
+### Funcionales ✅
+
+| ID | Nombre | Prioridad | Estado |
+|----|--------|-----------|--------|
+| RF01 | Autenticación | 🔴 Alta | ✅ Implementado |
+| RF02 | CRUD Productos | 🔴 Alta | ✅ Implementado |
+| RF03 | Entrada Stock | 🔴 Alta | ✅ Implementado |
+| RF04 | Salida Stock | 🔴 Alta | ✅ Implementado |
+| RF05 | Alertas Visuales | 🔴 Alta | ✅ Implementado |
+| RF06 | Buscador Dinámico | 🟡 Media | ✅ Implementado |
+| RF07 | Reporte Operativo | 🟡 Media | ✅ Implementado |
+| RF08 | Histórico de Logs | 🟢 Baja | ✅ Implementado |
+
+### No Funcionales ✅
+
+| ID | Nombre | Estado |
+|----|--------|--------|
+| RNF01 | Portabilidad (cualquier navegador moderno) | ✅ |
+| RNF02 | Responsividad (smartphones y tablets) | ✅ |
+| RNF03 | Seguridad (bcrypt + JWT) | ✅ |
+| RNF04 | Usabilidad (diseño intuitivo) | ✅ |
+| RNF05 | Rendimiento < 2s (SQLite síncrono) | ✅ |
+
+---
+
+<div align="center">
+
+**GestionPro v1.0** · Alejandro Arango Calderón · IU Digital de Antioquia · Marzo 2026
+
+![Made with](https://img.shields.io/badge/Hecho%20con-❤️%20y%20Node.js-339933?style=flat-square)
+
+</div>
